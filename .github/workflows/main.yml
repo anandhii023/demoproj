@@ -1,0 +1,46 @@
+
+name: Deploy Demo Website to AWS S3
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout GitHub repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Verify frontend file
+      - name: Verify Frontend File
+        run: |
+          echo "Checking frontend file..."
+          test -f demo.html
+          echo "demo.html found successfully!"
+
+      # Step 3: Configure AWS credentials
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      # Step 4: Verify AWS identity
+      - name: Verify AWS Identity
+        run: aws sts get-caller-identity
+
+      # Step 5: Deploy to AWS S3
+      - name: Deploy to AWS S3
+        run: aws s3 cp demo.html s3://demofilecreate/demo.html
+
+      # Step 6: Deployment confirmation
+      - name: Deployment Completed
+        run: echo "Demo website deployed successfully!"
